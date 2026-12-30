@@ -1,0 +1,20 @@
+{
+  "domain": "legal",
+  "input": "samples/legal.jsonl",
+  "cleaning": {
+    "min_chars": 40,
+    "max_chars": 20000
+  },
+  "labels": {
+    "fields": [
+      "practice_area",
+      "procedural_posture",
+      "outcome"
+    ]
+  },
+  "split": {
+    "train": 0.8,
+    "val": 0.1,
+    "test": 0.1
+  }
+}
