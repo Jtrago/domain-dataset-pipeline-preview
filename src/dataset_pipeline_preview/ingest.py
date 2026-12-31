@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 from typing import Iterator
 
+from .paths import resolve_inside
+
 
 def ingest(cfg: dict, root: Path) -> Iterator[dict]:
-    path = root / cfg["input"]
+    path = resolve_inside(root, cfg["input"], "input")
     with path.open(encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()

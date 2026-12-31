@@ -1,5 +1,7 @@
 # Domain Dataset Pipeline (Preview Edition)
 
+![Terminal capture of dataset-pipeline-preview on the fictional samples: run --all prints per-stage counts and split sizes for the legal and cybersecurity domains, stats summarizes the exported datasets, and the output folder lists the gzipped JSONL splits and manifests](docs/images/pipeline-run.png)
+
 > **Preview edition — core logic not included; sample data is fictional.**
 > This repository shows the structure, configuration and command-line
 > interface of a modular pipeline that builds labeled training datasets for
@@ -77,6 +79,9 @@ Splits are assigned from a hash of each record ID, so re-running the pipeline
 on the same input gives the same split.
 
 ## Configuration
+
+Config, input and output paths are resolved and must stay inside the project
+folder (`--root`); paths that escape it, including through symlinks, are rejected.
 
 Each domain has a JSON file in `config/` with its sample input, cleaning
 thresholds, label schema (names only in the preview) and split ratios.

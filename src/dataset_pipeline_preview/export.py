@@ -25,7 +25,9 @@ def export(records: Iterable[dict], cfg: dict, out_dir: Path) -> dict:
     buckets: dict[str, list[dict]] = {s: [] for s in SPLITS}
     for rec in records:
         buckets[assign_split(rec["id"], ratios)].append(rec)
-    dest = out_dir / cfg["domain"]
+    dest = (out_dir / cfg["domain"]).resolve()
+    if out_dir.resolve() not in dest.parents:
+        raise ValueError("output folder for domain must stay inside the output directory")
     dest.mkdir(parents=True, exist_ok=True)
     counts = {}
     for name, rows in buckets.items():

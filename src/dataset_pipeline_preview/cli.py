@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import DOMAINS
+from .paths import PathEscapeError, resolve_inside
 from .pipeline import run_domain
 
 
@@ -22,14 +23,23 @@ def _fmt(r: dict) -> str:
 def _run(args) -> int:
     root = Path(args.root)
     domains = DOMAINS if args.all else (args.domain,)
-    for d in domains:
-        print(_fmt(run_domain(d, root, Path(args.out), no_label=args.no_label, dry_run=args.dry_run)))
+    try:
+        for d in domains:
+            print(_fmt(run_domain(d, root, Path(args.out), no_label=args.no_label, dry_run=args.dry_run)))
+    except (PathEscapeError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 
 def _stats(args) -> int:
     found = False
-    for manifest in sorted(Path(args.out).glob("*/manifest.json")):
+    try:
+        out = resolve_inside(Path.cwd(), args.out, "output")
+    except PathEscapeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    for manifest in sorted(out.glob("*/manifest.json")):
         m = json.loads(manifest.read_text(encoding="utf-8"))
         print(f"{m['domain']}: total={m['total']} {m['counts']}")
         found = True
